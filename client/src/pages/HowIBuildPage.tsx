@@ -14,10 +14,19 @@ type ProtocolBlock = {
   items?: string[];
 };
 
+type ProtocolColumn = {
+  heading: string;
+  items: string[];
+};
+
 type ProtocolSubstep = {
   title: string;
   lead?: string;
   blocks?: ProtocolBlock[];
+  compare?: {
+    left: ProtocolColumn;
+    right: ProtocolColumn;
+  };
   note?: {
     label: string;
     text: string;
@@ -47,6 +56,7 @@ type ProtocolRow =
   | { type: "heading"; text: string }
   | { type: "intro"; text: string }
   | { type: "item"; text: string }
+  | { type: "compare"; left: ProtocolColumn; right: ProtocolColumn }
   | { type: "note"; label: string; text: string };
 
 function prefersReducedMotion(): boolean {
@@ -76,6 +86,13 @@ function flattenStep(step: ProtocolStep): ProtocolRow[] {
       if (block.intro) rows.push({ type: "intro", text: block.intro });
       block.items?.forEach((item) => rows.push({ type: "item", text: item }));
     });
+    if (isProtocolCompare(substep.compare)) {
+      rows.push({
+        type: "compare",
+        left: substep.compare.left,
+        right: substep.compare.right,
+      });
+    }
     if (substep.note) {
       rows.push({
         type: "note",
@@ -100,6 +117,16 @@ function renderSectionBody(rows: ProtocolRow[], section: number): ReactNode {
         <p className="protocol-lead" key={`lead-${section}-${index}`}>
           {row.text}
         </p>
+      );
+      index += 1;
+      continue;
+    }
+    if (row.type === "compare") {
+      nodes.push(
+        <div className="protocol-compare" key={`compare-${section}-${index}`}>
+          <CompareCard column={row.left} tone="ai" />
+          <CompareCard column={row.right} tone="manual" />
+        </div>
       );
       index += 1;
       continue;
@@ -219,6 +246,43 @@ function renderDump(rows: ProtocolRow[]): ReactNode {
         <div className="protocol-substeps">{sections}</div>
       )}
     </>
+  );
+}
+
+function isProtocolColumn(value: unknown): value is ProtocolColumn {
+  if (!value || typeof value !== "object") return false;
+  const column = value as ProtocolColumn;
+  return (
+    typeof column.heading === "string" &&
+    Array.isArray(column.items) &&
+    column.items.every((item) => typeof item === "string")
+  );
+}
+
+function isProtocolCompare(
+  value: unknown
+): value is { left: ProtocolColumn; right: ProtocolColumn } {
+  if (!value || typeof value !== "object") return false;
+  const compare = value as { left?: unknown; right?: unknown };
+  return isProtocolColumn(compare.left) && isProtocolColumn(compare.right);
+}
+
+function CompareCard({
+  column,
+  tone,
+}: {
+  column: ProtocolColumn;
+  tone: "ai" | "manual";
+}) {
+  return (
+    <div className={`protocol-compare-card protocol-compare-card--${tone}`}>
+      <p className="protocol-compare-heading">{column.heading}</p>
+      <ul className="protocol-items">
+        {column.items.map((item, itemIndex) => (
+          <li key={itemIndex}>{item}</li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

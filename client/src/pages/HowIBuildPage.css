@@ -334,6 +334,36 @@
   color: #34d399;
 }
 
+.protocol-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin-top: 0.7rem;
+  min-width: 0;
+}
+
+.protocol-compare-card {
+  min-width: 0;
+  padding: 0.55rem 0.65rem 0.65rem;
+  border: 1px solid rgb(52 211 153 / 0.45);
+  background: rgb(0 0 0 / 0.28);
+}
+
+.protocol-compare-card--manual {
+  border-color: rgb(251 191 36 / 0.55);
+}
+
+.protocol-compare-heading {
+  margin: 0;
+  color: #a7f3d0;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.protocol-compare-card--manual .protocol-compare-heading {
+  color: #fde68a;
+}
+
 .protocol-note {
   margin: 0.7rem 0 0;
   color: #e5e7eb;
@@ -532,6 +562,10 @@
 
   .protocol-substeps {
     gap: 0.9rem;
+  }
+
+  .protocol-compare {
+    grid-template-columns: 1fr;
   }
 }
 
